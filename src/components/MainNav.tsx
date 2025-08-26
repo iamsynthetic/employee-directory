@@ -10,7 +10,7 @@ const MainNav = () => {
 
   return (
     <>
-      <div className="flex justify-end border-b border-purple-300 p-4 m-3">
+      <div className="flex justify-end border-b border-purple-300 pt-2 pb-5 m-3 bg-white">
         <button
           className={`rounded-2xl text-xs text-purple-900 border border-purple-500 cursor-pointer px-4
           ${activeItem === "basic" ? "bg-purple-400" : "bg-purple-200"}
@@ -26,15 +26,15 @@ const MainNav = () => {
         <div className="mx-3 text-purple-300">|</div>
         <button
           className={`rounded-2xl text-xs text-purple-900 border border-purple-500 cursor-pointer px-4
-          ${activeItem === "advanced" ? "bg-purple-400" : "bg-purple-200"}
+          ${activeItem === "enhanced" ? "bg-purple-400" : "bg-purple-200"}
           `}
           onClick={() => {
-            setActiveItem("advanced");
+            setActiveItem("enhanced");
             setSearchTerm("");
             setUserDetailsClicked(false);
           }}
         >
-          ADVANCED
+          ENHANCED
         </button>
       </div>
     </>

@@ -1,24 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-    /* Define new breakpoints using rem units only */
     --breakpoint-xs: 21.875rem;
     --breakpoint-3xl: 120rem;
     --breakpoint-4xl: 128.375rem;
     --breakpoint-5xl: 161.375rem;
     --breakpoint-6xl: 170.375rem;
-    /* Optional: reset others if desired */
-    /* --breakpoint-*: initial; */
+}
 
-    /*
-    up to:
-
-    500
-    1023
-    1214
-    1508
-    2054
-    2590
-    2726
-    */
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+    .dark {
+        color-scheme: dark;
+    }
 }

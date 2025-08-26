@@ -1,112 +1,134 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import axios from "axios";
-// import styles from "../index.css";
 import useStore from "../store/useStore";
-import type { User } from "../utils/types";
 import SearchBar from "../components/SearchBar";
+import SortingBtns from "../components/SortingBtns";
 import UserList from "../components/UserList";
 import UserDetails from "../components/UserDetails";
 import MainNav from "../components/MainNav";
+import DarkModeToggle from "../components/DarkModeToggle";
+import Footer from "../components/Footer";
 
 function App() {
-  const [users, setUsers] = useState<User[]>([]);
-  // const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
-  // const [users, setUsers] = useState([])
-  //
+  const users = useStore((state) => state.users);
+  const setUsers = useStore((state) => state.setUsers);
   const searchTerm = useStore((state) => state.searchTerm);
   const filteredUsers = useStore((state) => state.filteredUsers);
   const setFilteredUsers = useStore((state) => state.setFilteredUsers);
-
+  const sortType = useStore((state) => state.sortType);
+  const genderFilter = useStore((state) => state.genderFilter);
   const userdetailsclicked = useStore((state) => state.userdetailsclicked);
   const userdetailsid = useStore((state) => state.userdetailsid);
-  // const setUserDetailsClicked = useStore((state) => state.setUserDetailsClicked);
+  const activeItem = useStore((state) => state.activeItem);
+
+  const setDarkMode = useStore((state) => state.setDarkMode);
+  const isDarkMode = useStore((state) => state.isDarkMode);
+
+  useEffect(() => {
+    const theme = localStorage.getItem("theme");
+    setDarkMode(theme === "dark");
+  }, [setDarkMode]);
 
   useEffect(() => {
     axios
-      //.get("https://jsonplaceholder.typicode.com/users")
       .get("https://dummyjson.com/users")
       .then((response) => {
-        console.log("data is: " + JSON.stringify(response.data.users));
         setUsers(response.data.users);
-        setFilteredUsers(response.data.users);
       })
       .catch((error) => {
         console.log(error, "error");
       });
-  }, [setFilteredUsers]);
+  }, [setFilteredUsers, setUsers]);
 
   useEffect(() => {
-    if (searchTerm.trim() === "") {
-      setFilteredUsers(users);
-    } else {
-      const filtered = users.filter(
+    let result = [...users];
+
+    if (searchTerm.trim() !== "") {
+      result = result.filter(
         (user) =>
           user.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
           user.lastName.toLowerCase().includes(searchTerm.toLowerCase()),
       );
-      setFilteredUsers(filtered);
     }
-  }, [searchTerm, users, setFilteredUsers]);
 
-  // const filterFunction = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   const search = event.target.value.toLowerCase();
+    if (genderFilter !== "all") {
+      result = result.filter(
+        (user) => user.gender.toLowerCase() === genderFilter,
+      );
+    }
 
-  //   if (search.trim() === "") {
-  //     alert("search is empty now");
-  //     setFilteredUsers(users);
-  //     return;
-  //   }
-  //   setFilteredUsers(
-  //     users.filter(
-  //       (user) =>
-  //         user.firstName.toLowerCase().includes(search) ||
-  //         user.lastName.toLowerCase().includes(search),
-  //     ),
-  //   );
-  // };
+    if (sortType === "name") {
+      result.sort((a, b) => a.firstName.localeCompare(b.firstName));
+    } else if (sortType === "age") {
+      result.sort((a, b) => a.age - b.age);
+    }
 
-  //sets it up like a modal
-  // <div className="fixed z-10 inset-0 flex items-center justify-center">
-  // {/* Backdrop */}
-  //   <div className="absolute inset-0 bg-black/50"></div>
+    setFilteredUsers(result);
+  }, [searchTerm, genderFilter, sortType, users, setFilteredUsers]);
 
-  //   {/* Modal */}
-  //   <div className="relative w-[calc(100%-4rem)] rounded-lg p-4">
-  //     <UserDetails theuser={userdetailsid} />
-  //   </div>
-  // </div>
-
-  // this allow you to have the components height be the size of the actual document
-  // <div className="w-full relative min-h-screen">
-  //     <div
-  //       className="absolute inset-x-3 bg-blue-100 z-50"
-  //       style={{ minHeight: document.body.scrollHeight }}
-  //     >
-  //       <UserDetails theuser={userdetailsid} />
-  //     </div>
-  //</div>
-  //
   return (
-    <>
-      <div className="w-full">
+    <div
+      className={`${activeItem === "enhanced" && isDarkMode === true ? "bg-black text-white" : "bg-white text-black"}`}
+    >
+      <div className="w-full h-[65px] bg-white fixed z-50">
         <MainNav />
       </div>
-      <div className="w-full">
+      <div className="pl-3 pt-[105px]">EMPLOYEE DIRECTORY</div>
+      <div className="w-full z-10">
         {userdetailsclicked && userdetailsid && (
-          <div className="fixed z-10 inset-0 flex items-center justify-center">
+          <div className="fixed z-10 inset-0 flex justify-center mt-[65px]">
             {/* Backdrop */}
-            <div className="absolute inset-0 bg-black/50"></div>
+            <div className="absolute inset-0"></div>
 
             {/* Modal */}
-            <div className="relative w-[calc(100%-4rem)] rounded-lg p-4">
+            <div className="relative w-full rounded-lg">
               <UserDetails theuser={userdetailsid} />
             </div>
           </div>
         )}
-        <SearchBar />
+
+        <div className="xs:invisible md:visible flex mt-6">
+          {activeItem === "enhanced" && (
+            <div className="flex items-center w-full">
+              <SortingBtns />
+            </div>
+          )}
+          <div
+            className={`${activeItem === "enhanced" ? "flex ml-3 justify-center w-full" : ""}`}
+          >
+            <SearchBar />
+          </div>
+          {activeItem === "enhanced" && (
+            <div className="flex mr-3 justify-end items-center w-full">
+              <DarkModeToggle />
+            </div>
+          )}
+        </div>
+
+        <div className="xs:visible md:invisible flex flex-col w-full">
+          <div
+            className={`${activeItem === "enhanced" ? "flex justify-center" : ""}`}
+          >
+            <SearchBar />
+          </div>
+          <div id="filter-darkmode-group" className="flex">
+            {activeItem === "enhanced" && (
+              <div className="flex items-center w-full">
+                <SortingBtns />
+              </div>
+            )}
+            {activeItem === "enhanced" && (
+              <div className="flex mr-3 justify-end items-center w-full">
+                <DarkModeToggle />
+              </div>
+            )}
+          </div>
+        </div>
+
         <UserList theusers={filteredUsers} />
       </div>
-    </>
+      {activeItem === "enhanced" && <Footer />}
+    </div>
   );
 }
 

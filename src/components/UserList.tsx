@@ -12,9 +12,9 @@ const UserList = ({ theusers }: Props) => {
 
   return (
     <div
-      className={`mx-3 py-3 ${
+      className={`mx-3 py-3 min-h-screen ${
         activeItem === "basic"
-          ? ""
+          ? "bg-white"
           : "grid gap-3 xs:grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5 5xl:grid-cols-6 6xl:grid-cols-7 justify-between"
       }`}
     >
@@ -26,7 +26,6 @@ const UserList = ({ theusers }: Props) => {
             </div>
           ) : (
             <div className="flex grow my-5 bg-red-400">
-              {/*<p>test</p>*/}
               <UserItemCard theuser={user} />
             </div>
           )}

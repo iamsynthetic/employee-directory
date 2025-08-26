@@ -28,8 +28,12 @@ export type User = {
   height: number;
   weight: number;
   eyeColor: string;
+  ein: string;
+  university: string;
   hair: {
     color: string;
     type: string;
   };
 };
+
+export type UserWithImageIndex = User & { imageIndex: number };

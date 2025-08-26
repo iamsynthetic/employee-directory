@@ -1,8 +1,8 @@
-import type { User } from "../utils/types";
+import type { UserWithImageIndex } from "../utils/types";
 import useStore from "../store/useStore";
 
 type Props = {
-  theuser: User;
+  theuser: UserWithImageIndex;
 };
 
 const UserItemCard = ({ theuser }: Props) => {
@@ -10,13 +10,18 @@ const UserItemCard = ({ theuser }: Props) => {
     (state) => state.setUserDetailsClicked,
   );
   const setUserDetailsId = useStore((state) => state.setUserDetailsId);
+  const isDarkMode = useStore((state) => state.isDarkMode);
 
   return (
     <>
-      <div className="flex flex-col bg-purple-100 p-3 w-full">
+      <div
+        className={`flex flex-col p-3 w-full
+ ${isDarkMode === true ? " bg-black border border-purple-200" : " bg-purple-200"}
+          `}
+      >
         <img
-          src={theuser.image}
-          alt={String(theuser.id)}
+          src={`/profile-images/${theuser.gender.toLowerCase()}-${theuser.imageIndex}.png`}
+          alt={String(theuser.firstName)}
           className="bg-gray-800 cursor-pointer"
           onClick={() => {
             setUserDetailsId(theuser);
@@ -33,13 +38,21 @@ const UserItemCard = ({ theuser }: Props) => {
             <div className="font-bold text-sm">
               {theuser.firstName} {theuser.lastName}
             </div>
-            <div className="text-xs text-gray-600 -mb-3">
+            <div
+              className={`text-xs -mb-3
+              ${isDarkMode === true ? " text-gray-400" : "text-gray-600"}
+
+              `}
+            >
               {theuser.company.title}
             </div>
           </div>
           <div className="flex grow justify-end mt-[4px]">
             <button
-              className="rounded-lg text-[10px] text-white bg-black hover:bg-purple-600 cursor-pointer px-1 py-1 justify-center w-20 h-7"
+              className={`rounded-lg text-[10px] hover:bg-purple-300 hover:text-black cursor-pointer px-1 py-1 justify-center w-20 h-7
+
+              ${isDarkMode === true ? " bg-purple-200 text-black hover:bg-purple-600 hover:text-gray-200" : "bg-black  text-white hover:border hover:border-purple-400"}
+              `}
               onClick={() => {
                 setUserDetailsId(theuser);
                 setUserDetailsClicked(true);
@@ -49,27 +62,6 @@ const UserItemCard = ({ theuser }: Props) => {
             </button>
           </div>
         </div>
-        {/*<div className="font-bold text-lg">
-          {theuser.firstName} {theuser.lastName}
-        </div>
-        <div className="flex flex-col">
-          <div className="rounded-full w-6 h-6 border">
-            <img src={`theuser.image`} alt={`theuser.id`} />
-          </div>
-          <div className="flex">
-            <div className="">{theuser.company.department}</div>
-            <div className="text-sm">{theuser.company.title}</div>
-          </div>
-          <button
-            className={`rounded-2xl text-xs text-purple-900 border border-purple-500 cursor-pointer px-4`}
-            onClick={() => {
-              setUserDetailsId(theuser);
-              setUserDetailsClicked(true);
-            }}
-          >
-            MORE DETAILS
-          </button>
-        </div>*/}
       </div>
     </>
   );
